@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151124">
+  <title>人科共鳴曲!｜共振效應</title>
+  <link rel="stylesheet" href="./live-wall.css">
+  <script type="module" src="./live-wall.js"></script>
+</head>
+<body>
+  <main class="wall">
+    <header class="wall-header">
+      <p class="brand">共振效應</p>
+      <h1 class="wall-title">人科共鳴曲!</h1>
+    </header>
+    <section class="chat" aria-label="觀眾留言">
+      <div class="chat-heading"><h2>觀眾留言</h2><span id="chat-alert" role="status" hidden></span><span id="count" hidden></span></div>
+      <div id="chat-window" class="chat-window">
+        <div class="waiting" id="waiting">
+          <span aria-hidden="true" class="waiting-icon">✳</span>
+          <p id="waiting-message" role="status">輸入留言牆讀取金鑰即可連線。</p>
+          <form id="wall-key-form" class="wall-key-form" hidden>
+            <label for="wall-key">留言牆讀取金鑰</label>
+            <input id="wall-key" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button type="submit">連線</button>
+          </form>
+        </div>
+        <ol id="feed" class="feed" aria-label="正在輪播的留言"></ol>
+      </div>
+    </section>
+    <aside class="reaction" aria-labelledby="reaction-title">
+      <h2 id="reaction-title">表情</h2>
+      <div id="emoji-stream" class="emoji-stream" aria-hidden="true"></div>
+    </aside>
+  </main>
+</body>
+</html>

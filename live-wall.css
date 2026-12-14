@@ -1,0 +1,104 @@
+@font-face {
+  font-family: "Wall Huninn";
+  src: url("./fonts/huninn-title.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Wall ChenYuluoyan";
+  src: url("./fonts/chenyuluoyan-title.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Wall Yozai";
+  src: url("./fonts/yozai-comments.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --background: #151124;
+  --text: #fff5ff;
+  --muted: #d2c3df;
+  --line: #544267;
+  --panel: #201831;
+  --accent: #edd5ff;
+  font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 83% 0%, #413061, transparent 48%), var(--background); }
+[hidden] { display: none !important; }
+h1, h2, p, ol { margin: 0; }
+.wall { width: min(1600px, 100% - clamp(24px, 6vw, 100px)); margin: auto; padding-block: clamp(18px, 4vh, 42px); min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 13vw, 185px); grid-template-rows: auto minmax(400px, 1fr); gap: clamp(10px, 2.3vw, 26px); }
+.wall-header { grid-column: 1 / -1; padding-bottom: .36rem; }
+.brand {
+  margin-bottom: .55rem;
+  color: #e9caff;
+  font: 400 clamp(1.7rem, 4.3vw, 2.1rem)/1.15 "Wall Huninn", "Noto Sans TC", sans-serif;
+  letter-spacing: .10em;
+}
+.wall-title {
+  position: relative;
+  display: inline-block;
+  padding-bottom: .23em;
+  font: 400 clamp(2rem, 7vw, 4.4rem)/1.14 "Wall ChenYuluoyan", "Noto Sans TC", sans-serif;
+}
+.wall-title::after {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 .05em;
+  width: 93%;
+  height: .19em;
+  background: linear-gradient(95deg, #dfb7fa, #b291f0);
+  clip-path: polygon(0 72%, 10% 51%, 23% 29%, 38% 16%, 57% 10%, 73% 13%, 88% 25%, 100% 47%,
+    91% 48%, 75% 42%, 59% 41%, 44% 51%, 27% 68%, 13% 85%, 3% 88%);
+}
+.chat, .reaction { border: 1px solid var(--line); border-radius: clamp(14px, 3vw, 25px); overflow: hidden; min-width: 0; }
+.chat { background: #201831f2; }
+.chat-heading, .reaction h2 { min-height: 50px; padding: 12px clamp(10px, 2.8vw, 24px); border-bottom: 1px solid var(--line); }
+.chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.chat-heading h2, .reaction h2 { font-size: clamp(.86rem, 2.6vw, 1.15rem); font-weight: 750; }
+.chat-heading span { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+#chat-alert { margin-left: auto; color: #ffd58c; white-space: normal; }
+.chat-window { position: relative; min-height: clamp(330px, 64vh, 900px); max-height: clamp(330px, calc(100svh - 215px), 900px); overflow: hidden; display: flex; align-items: end; }
+.waiting { display: grid; place-content: center; justify-items: center; text-align: center; position: absolute; inset: 0; gap: 13px; color: var(--muted); padding: 14px; font-size: clamp(.9rem, 2.2vw, 1.15rem); line-height: 1.65; }
+.waiting-icon { color: var(--accent); font-size: clamp(2rem, 6vw, 4rem); line-height: 1; }
+.feed { width: 100%; padding: clamp(8px, 2.4vw, 24px); list-style: none; display: grid; gap: clamp(8px, 1.7vw, 15px); overflow: hidden; }
+.feed li { display: flex; align-items: flex-start; gap: clamp(7px, 2vw, 16px); padding: clamp(9px, 1.65vw, 19px); border: 1px solid #533d68; border-radius: 17px; background: #392a4d; color: #fff7ff; font-size: clamp(1rem, 3vw, 2.3rem); line-height: 1.36; min-width: 0; }
+.feed li:nth-child(3n+2) { background: #302947; }
+.feed li:nth-child(3n+3) { background: #40304c; }
+.feed li::before { content: "✳"; color: #e1bbfb; font-size: .75em; flex: none; margin-top: .16em; }
+.feed li span { font-family: "Wall Yozai", "Noto Sans TC", "PingFang TC", system-ui, sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.feed li.enter { animation: comment-enter .42s ease-out both; }
+@keyframes comment-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.reaction { display: grid; grid-template-rows: auto minmax(0, 1fr); background: linear-gradient(180deg, #302247, #251935); }
+.reaction h2 { display: grid; place-items: center; text-align: center; }
+.emoji-stream { position: relative; overflow: hidden; min-height: 250px; }
+.emoji { position: absolute; left: var(--lane); bottom: -13%; transform: translateX(-50%); font: clamp(1.35rem, 4vw, 3.1rem)/1.15 "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; animation: emoji-up var(--duration) linear forwards; }
+@keyframes emoji-up { 0% { opacity: 0; bottom: -10%; } 15%, 75% { opacity: 1; } 100% { bottom: 100%; opacity: 0; } }
+.emoji-stream[data-reduced="true"] { display: grid; place-items: center; align-content: space-evenly; }
+.emoji-stream[data-reduced="true"] .emoji { position: static; transform: none; animation: none; }
+@media (max-width: 480px) {
+  .wall { grid-template-columns: minmax(0,1fr) 57px; gap: 8px; }
+  .chat-heading, .reaction h2 { min-height: 42px; }
+  .feed li { border-radius: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed li.enter { animation: none; }
+}
+.feed li[data-long="true"] span { font-size: .82em; -webkit-line-clamp: 10; }
+.wall-key-form { display: grid; gap: 10px; width: min(100%, 360px); text-align: left; }
+.wall-key-form label { font-size: .9rem; }
+.wall-key-form input, .wall-key-form button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #2e2344;
+  color: var(--text);
+  font: inherit;
+  min-width: 0;
+}
+.wall-key-form button { justify-self: center; cursor: pointer; }
+.wall-key-form button:hover { background: #473456; }
+.wall-key-form :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

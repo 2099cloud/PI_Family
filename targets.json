@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pi-stop-1",
+    "name": "聽～共鳴",
+    "src": "./targets/pi-stop-1.webp"
+  },
+  {
+    "id": "pi-stop-2",
+    "name": "訊號差",
+    "src": "./targets/pi-stop-2.webp"
+  },
+  {
+    "id": "pi-stop-3",
+    "name": "觀景窗",
+    "src": "./targets/pi-stop-3.webp"
+  },
+  {
+    "id": "pi-stop-4",
+    "name": "低頻率",
+    "src": "./targets/pi-stop-4.webp"
+  },
+  {
+    "id": "pi-stop-5",
+    "name": "小語奏",
+    "src": "./targets/pi-stop-5.webp"
+  },
+  {
+    "id": "pi-stop-6",
+    "name": "潮",
+    "src": "./targets/pi-stop-6.webp"
+  },
+  {
+    "id": "pi-stop-7",
+    "name": "小人類使用說明",
+    "src": "./targets/pi-stop-7.webp"
+  }
+]

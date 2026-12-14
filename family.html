@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#DFC2FF">
+  <title>你的專屬 Family｜PI Family</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./reveal.js"></script>
+  <script defer src="./vendor/jsQR.js"></script>
+  <script type="module" src="./family.js"></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="wordmark" href="./">PI Family</a>
+    <a class="header-note" href="./journey.html">返回集點卡</a>
+  </header>
+  <main class="journey family-result wrap">
+    <section class="intro" data-reveal>
+      <h1>根據你今天的足跡 你的專屬Family是:</h1>
+      <p id="loading" role="status">正在讀取你的足跡…</p>
+    </section>
+    <section class="result-content" id="result-content" hidden data-reveal>
+      <figure class="family-portrait">
+        <div id="portrait-frame" class="family-portrait-frame">
+          <img id="family-image" alt="" hidden>
+          <div id="portrait-empty" class="portrait-empty"><span aria-hidden="true">✳</span>角色圖片待補</div>
+        </div>
+      </figure>
+      <ol id="trail" class="trail" aria-label="掃描集點順序"></ol>
+      <form class="message-card" id="message-form">
+        <label for="visitor-name">姓名 <small>選填</small></label>
+        <input id="visitor-name" name="visitorName" type="text" autocomplete="name" maxlength="60" placeholder="可填姓名或暱稱">
+        <label for="message">給 PI Family 的留言 <small>選填</small></label>
+        <textarea id="message" name="message" rows="4" maxlength="280" placeholder="想對 PI Family 說些什麼？"></textarea>
+        <p class="message-help">掃到主舞台 QR Code 後，會送出留言、姓名（若有填寫）、展區參觀順序與 Family 編號。</p>
+        <button class="button primary" id="open-stage" type="submit">前往主舞台 與PI Family們見面吧!</button>
+        <p class="stage-status" id="page-status" role="status"></p>
+      </form>
+    </section>
+    <a class="button secondary" id="back-to-stamps" href="./journey.html" hidden>返回集點卡</a>
+  </main>
+  <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-title">
+    <header class="qr-header"><h2 id="qr-title">掃描主舞台 QR Code</h2><button id="close-stage" class="button secondary" type="button">關閉</button></header>
+    <div id="qr-stage" class="stage qr-stage">
+      <video id="qr-video" autoplay playsinline muted hidden></video>
+      <div class="scan-sweep" aria-hidden="true"></div>
+      <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="idle" id="qr-idle"><span class="lens" aria-hidden="true"></span><strong>請將牆上的 QR Code 放入框內</strong></div>
+    </div>
+    <p class="qr-feedback" id="qr-status" role="status">正在開啟相機…</p>
+  </dialog>
+</body>
+</html>
