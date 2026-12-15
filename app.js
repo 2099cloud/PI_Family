@@ -10,6 +10,7 @@ const outline = el.overlay.getContext('2d');
 const stampPrefix = 'pi-family:visited:';
 const completed = new Set();
 const available = new Set();
+const fallbackTargets = new Set();
 let stream, timer, current, candidate;
 let promptTarget, dismissedTarget, missedFrames = 0;
 const cameraStatus = '將整張展區圖片放入畫面，並稍微停留。';
@@ -61,10 +62,55 @@ function request(action, source, edge, id) {
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
+    const timeout = setTimeout(() => finish(false), 6500);
+    function finish(loaded) {
+      clearTimeout(timeout);
+      image.onload = null;
+      image.onerror = null;
+      if (loaded) resolve(image);
+      else reject(new Error('Target image unavailable'));
+    }
+    image.onload = () => finish(true);
+    image.onerror = () => finish(false);
     image.src = src;
   });
+}
+
+async function configuredTargets(bundled) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6500);
+  try {
+    const response = await fetch('./targets.json', { cache: 'no-cache', signal: controller.signal });
+    if (!response.ok) return bundled;
+    const configured = await response.json();
+    if (!Array.isArray(configured)) return bundled;
+    return bundled.map(target => {
+      const entry = configured.find(item => item?.id === target.id);
+      return typeof entry?.src === 'string' && entry.src
+        ? { ...target, src: entry.src, name: typeof entry.name === 'string' ? entry.name : target.name }
+        : target;
+    });
+  } catch {
+    return bundled;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function registerTarget(target) {
+  for (const src of [target.src, target.fallback]) {
+    if (workerFailed) return;
+    try {
+      const image = await loadImage(src);
+      if (await request('add', image, 820, target.id)) {
+        available.add(target.id);
+        if (src === target.fallback) fallbackTargets.add(target.name);
+        return;
+      }
+    } catch {
+      // The supplied reference stays available if the external file fails to load.
+    }
+  }
 }
 
 function status(text) {
@@ -301,23 +347,15 @@ function renderTarget(target, index) {
 
 async function initialize() {
   try {
-    const response = await fetch('./targets.json');
-    if (!response.ok) throw new Error('Target list unavailable');
-    const images = await response.json();
+    const bundled = JSON.parse(el['bundled-targets'].textContent);
+    const images = await configuredTargets(bundled);
     if (!Array.isArray(images) || images.length !== 7) throw new Error('Invalid target list');
     images.forEach((target, index) => {
       targets.set(target.id, target);
       renderTarget(target, index);
     });
     readProgress();
-    for (const target of targets.values()) {
-      try {
-        const image = await loadImage(target.src);
-        if (await request('add', image, 820, target.id)) available.add(target.id);
-      } catch {
-        // A broken reference does not stop the other exhibitions from being scanned.
-      }
-    }
+    await Promise.all([...targets.values()].map(registerTarget));
     if (!available.size) throw new Error('No readable target image');
     ready = true;
     updateButtons();
@@ -325,14 +363,19 @@ async function initialize() {
       const missing = [...targets.values()].filter(target => !available.has(target.id));
       const note = '部分展區圖片無法載入：' + missing.map(target => target.name).join('、') + '。';
       status(note);
+    } else if (fallbackTargets.size) {
+      status('開啟相機就能開始辨識。以下展區使用內建辨識圖：' + [...fallbackTargets].join('、') + '。');
     } else status('開啟相機就能開始辨識。');
   } catch {
-    status('無法載入展區辨識圖片，請重新整理網頁。');
+    status(workerFailed
+      ? '辨識程式無法載入，請確認網站已上傳 worker.js 與 matcher.js。'
+      : '無法載入展區辨識圖片，請重新整理網頁。');
   }
 }
 
 el.camera.addEventListener('click', camera);
-new ResizeObserver(drawOutline).observe(el.stage);
+if (typeof ResizeObserver === 'function') new ResizeObserver(drawOutline).observe(el.stage);
+else window.addEventListener('resize', drawOutline);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'camera') {
     el.stage.dataset.scanning = 'false';

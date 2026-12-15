@@ -200,3 +200,43 @@ setInterval(rotate, 2700);
 window.addEventListener('pagehide', () => clearTimeout(pollTimer));
 window.addEventListener('pageshow', event => { if (event.persisted) poll(); });
 keyMessage('輸入留言牆讀取金鑰即可連線。');
+
+const promo = byId('stage-promo');
+const closePromo = byId('stage-promo-close');
+const wall = document.querySelector('.wall');
+const promoInterval = 30_000;
+const promoDuration = 10_000;
+let promoTimer;
+let returnFocus;
+
+function hideStagePromo() {
+  clearTimeout(promoTimer);
+  if (!promo.hasAttribute('data-open')) return;
+  wall.removeAttribute('inert');
+  returnFocus?.focus({ preventScroll: true });
+  if (promo.contains(document.activeElement)) closePromo.blur();
+  returnFocus = undefined;
+  promo.removeAttribute('data-open');
+  promo.setAttribute('inert', '');
+  promo.setAttribute('aria-hidden', 'true');
+}
+
+function showStagePromo() {
+  if (document.hidden) return;
+  returnFocus = wall.contains(document.activeElement) ? document.activeElement : undefined;
+  promo.removeAttribute('inert');
+  promo.setAttribute('aria-hidden', 'false');
+  promo.setAttribute('data-open', '');
+  if (returnFocus) closePromo.focus({ preventScroll: true });
+  wall.setAttribute('inert', '');
+  promoTimer = setTimeout(hideStagePromo, promoDuration);
+}
+
+closePromo.addEventListener('click', hideStagePromo);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') hideStagePromo();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hideStagePromo();
+});
+setInterval(showStagePromo, promoInterval);

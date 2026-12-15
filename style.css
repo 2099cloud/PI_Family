@@ -1,15 +1,3 @@
-@font-face {
-  font-family: "PI Fredoka";
-  src: url("./fonts/fredoka.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-  unicode-range: U+0000-024F;
-}
-@font-face {
-  font-family: "PI Huninn";
-  src: url("./fonts/huninn-journey.woff2") format("woff2");
-  font-display: swap;
-}
 :root {
   color-scheme: light;
   --ink: #261939;

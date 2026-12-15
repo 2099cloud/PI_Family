@@ -29,7 +29,7 @@
 
 ## 編輯 Family 抽選與角色圖片
 
-七張正式辨識圖放在 `targets/`，位置與命名如下。替換圖片時使用同名的 WebP 檔即可，展區對應由 `targets.json` 管理。
+七張正式辨識圖放在 `targets/`，位置與命名如下。替換圖片時使用同名的 WebP 檔即可，展區對應由 `targets.json` 管理。當外部辨識圖無法讀取時，集點頁會改用頁面內建的原版辨識圖，並在相機按鈕旁提示。首頁鴨嘴獸圖與三個集點頁面的粉圓體、Fredoka 也已內建到頁面。
 
 | 辨識圖路徑 | 展區 |
 |---|---|
@@ -53,6 +53,8 @@
 
 ## 留言牆字體與表情
 
-保留 `fonts/` 和 `media/reactions/` 內的檔案。留言牆的粉圓體、辰宇落雁體與悠哉字體已直接嵌入 `live-wall.html`，並保留 TrueType 備援。從上一版更新字體時，覆蓋 `live-wall.html` 與 `live-wall.css` 即可。右側表情以本站的 PNG 顯示。
+保留 `fonts/` 和 `media/reactions/` 內的檔案。留言牆的粉圓體、辰宇落雁體與悠哉字體已直接嵌入 `live-wall.html`，並保留 TrueType 備援。右側表情以本站的 PNG 顯示。
 
 表情圖像使用 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter, Inc. 與貢獻者製作，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。授權全文位於 `media/reactions/LICENSE-GRAPHICS`。
+
+留言牆每 30 秒從底部滑入一次主舞台 QR Code 提示，顯示 10 秒後返回留言牆。QR Code 已嵌入 `live-wall.html`，能開啟留言牆的人也能看見並掃描。

@@ -95,3 +95,63 @@ h1, h2, p, ol { margin: 0; }
 .wall-key-form button { justify-self: center; cursor: pointer; }
 .wall-key-form button:hover { background: #473456; }
 .wall-key-form :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.stage-promo {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 72px);
+  color: #271a37;
+  background: radial-gradient(ellipse at 5% 96%, #c7aff4, transparent 65%), #f2e5ff;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform .6s cubic-bezier(.2, .75, .35, 1), visibility 0s linear .6s;
+}
+.stage-promo[data-open] {
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+.stage-promo-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 96px);
+  width: min(1200px, 100%);
+}
+.stage-promo h2 {
+  margin: 0;
+  font: 400 3rem/1.18 "Wall Yozai", "Noto Sans TC", sans-serif;
+  font-size: clamp(2rem, 6vw, 6rem);
+  text-wrap: balance;
+}
+.stage-promo img {
+  display: block;
+  width: min(100%, 55vh);
+  height: auto;
+  justify-self: center;
+  border-radius: 16px;
+  box-shadow: 0 12px 44px #32174828;
+}
+#stage-promo-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: .6em .85em;
+  border-radius: 999px;
+  border: 1px solid #765e8a;
+  color: inherit;
+  background: #fff8ff;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  .stage-promo-inner { grid-template-columns: 1fr; text-align: center; }
+  .stage-promo img { width: min(100%, 42vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-promo { transition: none; }
+}
