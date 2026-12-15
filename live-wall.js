@@ -202,7 +202,6 @@ window.addEventListener('pageshow', event => { if (event.persisted) poll(); });
 keyMessage('輸入留言牆讀取金鑰即可連線。');
 
 const promo = byId('stage-promo');
-const closePromo = byId('stage-promo-close');
 const wall = document.querySelector('.wall');
 const promoInterval = 30_000;
 const promoDuration = 10_000;
@@ -214,7 +213,7 @@ function hideStagePromo() {
   if (!promo.hasAttribute('data-open')) return;
   wall.removeAttribute('inert');
   returnFocus?.focus({ preventScroll: true });
-  if (promo.contains(document.activeElement)) closePromo.blur();
+  if (document.activeElement === promo) promo.blur();
   returnFocus = undefined;
   promo.removeAttribute('data-open');
   promo.setAttribute('inert', '');
@@ -227,12 +226,11 @@ function showStagePromo() {
   promo.removeAttribute('inert');
   promo.setAttribute('aria-hidden', 'false');
   promo.setAttribute('data-open', '');
-  if (returnFocus) closePromo.focus({ preventScroll: true });
+  if (returnFocus) promo.focus({ preventScroll: true });
   wall.setAttribute('inert', '');
   promoTimer = setTimeout(hideStagePromo, promoDuration);
 }
 
-closePromo.addEventListener('click', hideStagePromo);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') hideStagePromo();
 });

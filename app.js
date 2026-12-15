@@ -10,7 +10,6 @@ const outline = el.overlay.getContext('2d');
 const stampPrefix = 'pi-family:visited:';
 const completed = new Set();
 const available = new Set();
-const fallbackTargets = new Set();
 let stream, timer, current, candidate;
 let promptTarget, dismissedTarget, missedFrames = 0;
 const cameraStatus = '將整張展區圖片放入畫面，並稍微停留。';
@@ -104,7 +103,6 @@ async function registerTarget(target) {
       const image = await loadImage(src);
       if (await request('add', image, 820, target.id)) {
         available.add(target.id);
-        if (src === target.fallback) fallbackTargets.add(target.name);
         return;
       }
     } catch {
@@ -363,8 +361,6 @@ async function initialize() {
       const missing = [...targets.values()].filter(target => !available.has(target.id));
       const note = '部分展區圖片無法載入：' + missing.map(target => target.name).join('、') + '。';
       status(note);
-    } else if (fallbackTargets.size) {
-      status('開啟相機就能開始辨識。以下展區使用內建辨識圖：' + [...fallbackTargets].join('、') + '。');
     } else status('開啟相機就能開始辨識。');
   } catch {
     status(workerFailed

@@ -65,8 +65,11 @@ async function submit(stageCode) {
   sending = true;
   stopCamera();
   el['close-stage'].disabled = true;
+  el['qr-actions'].hidden = true;
   showStatus(el['qr-status'], 'QR Code 已確認，正在送出…');
   persistDraft();
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 20_000);
   try {
     if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(sheetsEndpoint)) {
       showStatus(el['page-status'], '請設定 Apps Script 網址。你的留言和姓名保留在這台裝置。');
@@ -79,7 +82,7 @@ async function submit(stageCode) {
       referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify(submission(stageCode)),
-      signal: AbortSignal.timeout(20000),
+      signal: controller.signal,
     });
     const receipt = response.ok ? await response.json() : null;
     if (receipt?.ok !== true || receipt.requestId !== requestId || Number(receipt.familyId) !== result.id) {
@@ -89,10 +92,25 @@ async function submit(stageCode) {
   } catch {
     showStatus(el['page-status'], '暫時無法確認是否送出。留言仍在，可重新掃描同一張 QR Code 重試。');
   } finally {
+    clearTimeout(deadline);
     el['qr-dialog'].close();
     sending = false;
     el['close-stage'].disabled = false;
   }
+}
+
+function readQr(source, width, height, limit) {
+  if (!width || !height) return undefined;
+  const scale = Math.min(1, limit / Math.max(width, height));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  return globalThis.jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'dontInvert' })?.data;
+}
+
+async function isStageCode(code) {
+  return /^PI-FAMILY-STAGE-V1:[A-Za-z0-9_-]{32}$/.test(code) && await sha256(code) === qrHash;
 }
 
 async function scan(token) {
@@ -101,68 +119,134 @@ async function scan(token) {
   el['qr-stage'].dataset.scanning = String(!document.hidden && video.readyState >= 2);
   if (!document.hidden && video.readyState >= 2 && video.currentTime !== lastTime) {
     lastTime = video.currentTime;
-    const scale = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
-    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const code = globalThis.jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'dontInvert' });
+    const code = readQr(video, video.videoWidth, video.videoHeight, 800);
     if (code) {
-      const stageCode = code.data;
-      const matches = /^PI-FAMILY-STAGE-V1:[A-Za-z0-9_-]{32}$/.test(stageCode) && await sha256(stageCode) === qrHash;
+      const matches = await isStageCode(code);
       if (token !== session) return;
       if (matches) {
-        await submit(stageCode);
+        await submit(code);
         return;
       }
       showStatus(el['qr-status'], '這張 QR Code 不屬於主舞台。請掃描牆上的主舞台 QR Code。');
     }
   }
-  timer = setTimeout(() => scan(token).catch(scanError), 145);
+  timer = setTimeout(() => scan(token).catch(() => scanError(token)), 145);
 }
 
-function scanError() {
+function cameraProblem(message, canTakePhoto = true) {
   stopCamera();
-  showStatus(el['qr-status'], '相機畫面暫時無法處理。請關閉後再試一次。');
+  el['qr-actions'].hidden = !canTakePhoto;
+  showStatus(el['qr-status'], message);
 }
 
-async function openScanner(event) {
-  event.preventDefault();
-  if (sending || completed || el['qr-dialog'].open) return;
-  requestId ||= crypto.randomUUID();
-  persistDraft();
+function scanError(token) {
+  if (token !== session) return;
+  cameraProblem('相機畫面暫時無法處理。你可以重試相機，或拍攝 QR Code 照片。');
+}
+
+async function startQrCamera() {
+  stopCamera();
+  const token = session;
+  el['qr-actions'].hidden = true;
   showStatus(el['qr-status'], '正在開啟相機…');
-  el['qr-dialog'].showModal();
-  const token = ++session;
-  if (typeof globalThis.jsQR !== 'function' || !navigator.mediaDevices?.getUserMedia || !context) {
-    showStatus(el['qr-status'], '目前無法使用相機掃描。請用手機瀏覽器開啟此頁面。');
+  if (!window.isSecureContext || !crypto.subtle) {
+    cameraProblem('掃描需要 HTTPS。請從手機的 Safari 或 Chrome 開啟原網站的 HTTPS 網址。', false);
     return;
   }
+  if (typeof globalThis.jsQR !== 'function' || !context) {
+    cameraProblem('QR Code 辨識程式未載入。請重新整理網頁後再試。', false);
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraProblem('此瀏覽器無法直接開啟相機。你可以拍攝 QR Code 照片，或改用 Safari 或 Chrome。');
+    return;
+  }
+
   try {
-    const incoming = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
-    });
-    if (token !== session) {
+    let incoming;
+    try {
+      incoming = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' } },
+      });
+    } catch (error) {
+      if (token !== session) return;
+      if (!['OverconstrainedError', 'NotFoundError', 'TypeError'].includes(error.name)) throw error;
+      incoming = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+    }
+    if (token !== session || !el['qr-dialog'].open) {
       incoming.getTracks().forEach(track => track.stop());
       return;
     }
     stream = incoming;
+    incoming.getVideoTracks()[0]?.addEventListener('ended', () => {
+      if (token === session) cameraProblem('相機已中斷。你可以重試相機，或拍攝 QR Code 照片。');
+    }, { once: true });
     const video = el['qr-video'];
-    video.srcObject = stream;
-    await video.play();
-    if (token !== session) return;
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = incoming;
     video.hidden = false;
     el['qr-idle'].hidden = true;
+    await video.play();
+    if (token !== session) return;
     el['qr-stage'].dataset.scanning = String(!document.hidden);
     showStatus(el['qr-status'], '將牆上的主舞台 QR Code 放入框內。');
-    scan(token).catch(scanError);
+    scan(token).catch(() => scanError(token));
   } catch (error) {
     if (token !== session) return;
-    stopCamera();
-    showStatus(el['qr-status'], error.name === 'NotAllowedError'
-      ? '請在瀏覽器設定允許相機，再關閉此視窗重新開啟掃描。'
-      : '無法開啟相機。請確認相機可用，再關閉此視窗重新掃描。');
+    const messages = {
+      NotAllowedError: '請在瀏覽器的網站設定允許相機，或用 Safari／Chrome 直接開啟網站。',
+      SecurityError: '此頁面無法取得相機權限。請用 Safari 或 Chrome 直接開啟網站。',
+      NotFoundError: '找不到可用的相機。你可以選擇已拍好的 QR Code 照片。',
+      NotReadableError: '相機無法讀取。請關閉其他正在使用相機的程式，再按「重試相機」。',
+    };
+    cameraProblem(messages[error.name] ?? '相機未能啟動。你可以重試相機，或拍攝 QR Code 照片。');
+  }
+}
+
+function newRequestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
+function openScanner(event) {
+  event.preventDefault();
+  if (sending || completed || el['qr-dialog'].open) return;
+  el['qr-dialog'].showModal();
+  if (window.isSecureContext && globalThis.crypto?.getRandomValues) requestId ||= newRequestId();
+  persistDraft();
+  startQrCamera();
+}
+
+async function scanQrPhoto(file) {
+  if (!file || sending || !el['qr-dialog'].open || !requestId) return;
+  stopCamera();
+  const token = session;
+  showStatus(el['qr-status'], '正在辨識照片中的 QR Code…');
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+    if (token !== session) return;
+    const code = readQr(image, image.naturalWidth, image.naturalHeight, 1600);
+    const matches = code && await isStageCode(code);
+    if (token !== session) return;
+    if (matches) await submit(code);
+    else showStatus(el['qr-status'], code ? '這張 QR Code 不屬於主舞台。'
+      : '照片中找不到 QR Code。請讓主舞台 QR Code 完整入鏡後重拍。');
+  } catch {
+    if (token === session) showStatus(el['qr-status'], '無法讀取照片。請重拍或選擇 JPG、PNG 照片。');
+  } finally {
+    URL.revokeObjectURL(url);
   }
 }
 
@@ -218,6 +302,13 @@ async function initialize() {
 }
 
 el['message-form'].addEventListener('submit', openScanner);
+el['retry-qr-camera'].addEventListener('click', startQrCamera);
+el['take-qr-photo'].addEventListener('click', () => el['qr-photo'].click());
+el['qr-photo'].addEventListener('change', event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  scanQrPhoto(file);
+});
 el.message.addEventListener('input', () => persistDraft());
 el['visitor-name'].addEventListener('input', () => persistDraft());
 document.addEventListener('visibilitychange', () => {

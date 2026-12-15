@@ -159,3 +159,6 @@ dialog h2 { line-height: 1.5; font-size: 1.35rem; }
 @media (prefers-reduced-motion: reduce) {
   .scan-sweep::after { top: 50%; animation: none; }
 }
+
+.qr-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+.qr-actions .button { min-height: 42px; }
