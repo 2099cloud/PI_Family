@@ -29,7 +29,17 @@
 
 ## 編輯 Family 抽選與角色圖片
 
-七張正式辨識圖在 `targets/`，各站的對應檔案在 `targets.json`。
+七張正式辨識圖放在 `targets/`，位置與命名如下。替換圖片時使用同名的 WebP 檔即可，展區對應由 `targets.json` 管理。
+
+| 辨識圖路徑 | 展區 |
+|---|---|
+| `targets/pi-stop-1.webp` | 聽～共鳴 |
+| `targets/pi-stop-2.webp` | 訊號差 |
+| `targets/pi-stop-3.webp` | 觀景窗 |
+| `targets/pi-stop-4.webp` | 低頻率 |
+| `targets/pi-stop-5.webp` | 小語奏 |
+| `targets/pi-stop-6.webp` | 潮 |
+| `targets/pi-stop-7.webp` | 小人類使用說明 |
 
 編輯 `families.json` 的 `byVisitCount`。左側的 `"3"` 代表參觀三個展間，右側列出該組可以抽到的數字編號。舉例來說，可將原本的第三組那行改為：
 
@@ -43,6 +53,6 @@
 
 ## 留言牆字體與表情
 
-保留 `fonts/` 和 `media/reactions/` 內的檔案。留言牆從本站載入粉圓體、辰宇落雁體與悠哉字體，提供 WOFF2 與 TrueType。右側表情以本站的 PNG 顯示。
+保留 `fonts/` 和 `media/reactions/` 內的檔案。留言牆的粉圓體、辰宇落雁體與悠哉字體已直接嵌入 `live-wall.html`，並保留 TrueType 備援。從上一版更新字體時，覆蓋 `live-wall.html` 與 `live-wall.css` 即可。右側表情以本站的 PNG 顯示。
 
 表情圖像使用 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter, Inc. 與貢獻者製作，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。授權全文位於 `media/reactions/LICENSE-GRAPHICS`。
