@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./reveal.js"></script>
   <script defer src="./vendor/jsQR.js"></script>
-  <script type="module" src="./family.js"></script>
+  <script type="module" src="./family.js?v=4"></script>
 </head>
 <body>
   <header class="site-header wrap">
@@ -24,7 +24,7 @@
       <figure class="family-portrait">
         <div id="portrait-frame" class="family-portrait-frame">
           <img id="family-image" alt="" hidden>
-          <div id="portrait-empty" class="portrait-empty"><span aria-hidden="true">✳</span>角色圖片待補</div>
+          <div id="portrait-empty" class="portrait-empty"><span aria-hidden="true">✳</span><span id="portrait-label">角色圖片待補</span></div>
         </div>
       </figure>
       <ol id="trail" class="trail" aria-label="掃描集點順序"></ol>

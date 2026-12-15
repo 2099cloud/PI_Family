@@ -125,7 +125,7 @@ dialog h2 { line-height: 1.5; font-size: 1.35rem; }
 .family-portrait-frame { display: grid; place-items: center; background: #eee2f6; aspect-ratio: 4/3; max-height: 400px; }
 .family-portrait-frame img { width: 100%; height: 100%; max-height: 400px; object-fit: contain; }
 .portrait-empty { display: grid; gap: 8px; justify-items: center; text-align: center; color: var(--muted); font-size: .95rem; }
-.portrait-empty span { color: #6b4589; font-size: clamp(3rem, 12vw, 6rem); line-height: 1; }
+.portrait-empty span[aria-hidden] { color: #6b4589; font-size: clamp(3rem, 12vw, 6rem); line-height: 1; }
 .trail { display: flex; flex-wrap: wrap; gap: 9px 10px; margin: 0; padding: 0; list-style: none; counter-reset: stops; }
 .trail li { counter-increment: stops; display: flex; align-items: center; gap: 6px; background: #faf4ffdf; border: 1px solid var(--line); border-radius: 36px; padding: 5px 10px; font-size: .88rem; }
 .trail li::before { content: counter(stops); display: grid; place-items: center; border-radius: 50%; width: 1.3rem; height: 1.3rem; background: #692e88; color: #fff; font-weight: 700; font-size: .75rem; }

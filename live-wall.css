@@ -1,16 +1,19 @@
 @font-face {
   font-family: "Wall Huninn";
-  src: url("./fonts/huninn-title.woff2") format("woff2");
+  src: url("./fonts/huninn-title.woff2?v=4") format("woff2"),
+       url("./fonts/huninn-title.ttf?v=4") format("truetype");
   font-display: swap;
 }
 @font-face {
   font-family: "Wall ChenYuluoyan";
-  src: url("./fonts/chenyuluoyan-title.woff2") format("woff2");
+  src: url("./fonts/chenyuluoyan-title.woff2?v=4") format("woff2"),
+       url("./fonts/chenyuluoyan-title.ttf?v=4") format("truetype");
   font-display: swap;
 }
 @font-face {
   font-family: "Wall Yozai";
-  src: url("./fonts/yozai-comments.woff2") format("woff2");
+  src: url("./fonts/yozai-comments.woff2?v=4") format("woff2"),
+       url("./fonts/yozai-comments.ttf?v=4") format("truetype");
   font-display: swap;
 }
 :root {
@@ -26,10 +29,10 @@
   color: var(--text);
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 83% 0%, #413061, transparent 48%), var(--background); }
+body { margin: 0; min-height: 100vh; min-height: 100svh; background: radial-gradient(ellipse at 83% 0%, #413061, transparent 48%), var(--background); }
 [hidden] { display: none !important; }
 h1, h2, p, ol { margin: 0; }
-.wall { width: min(1600px, 100% - clamp(24px, 6vw, 100px)); margin: auto; padding-block: clamp(18px, 4vh, 42px); min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 13vw, 185px); grid-template-rows: auto minmax(400px, 1fr); gap: clamp(10px, 2.3vw, 26px); }
+.wall { width: min(1600px, 100% - clamp(24px, 6vw, 100px)); margin: auto; padding-block: clamp(18px, 4vh, 42px); min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 13vw, 185px); grid-template-rows: auto minmax(400px, 1fr); gap: clamp(10px, 2.3vw, 26px); }
 .wall-header { grid-column: 1 / -1; padding-bottom: .36rem; }
 .brand {
   margin-bottom: .55rem;
@@ -74,7 +77,7 @@ h1, h2, p, ol { margin: 0; }
 .reaction { display: grid; grid-template-rows: auto minmax(0, 1fr); background: linear-gradient(180deg, #302247, #251935); }
 .reaction h2 { display: grid; place-items: center; text-align: center; }
 .emoji-stream { position: relative; overflow: hidden; min-height: 250px; }
-.emoji { position: absolute; left: var(--lane); bottom: -13%; transform: translateX(-50%); font: clamp(1.35rem, 4vw, 3.1rem)/1.15 "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; animation: emoji-up var(--duration) linear forwards; }
+.emoji { position: absolute; left: var(--lane); bottom: -13%; transform: translateX(-50%); display: block; width: clamp(24px, 4vw, 50px); height: auto; animation: emoji-up var(--duration) linear forwards; }
 @keyframes emoji-up { 0% { opacity: 0; bottom: -10%; } 15%, 75% { opacity: 1; } 100% { bottom: 100%; opacity: 0; } }
 .emoji-stream[data-reduced="true"] { display: grid; place-items: center; align-content: space-evenly; }
 .emoji-stream[data-reduced="true"] .emoji { position: static; transform: none; animation: none; }

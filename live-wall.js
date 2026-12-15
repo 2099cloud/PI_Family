@@ -5,7 +5,7 @@ const viewport = byId('chat-window');
 const feed = byId('feed');
 const waiting = byId('waiting');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const reactions = ['💜', '✨', '👏', '🥰', '🌟', '💙', '🙌', '🎉', '💫', '🫶'];
+const reactions = ['1f49c', '2728', '1f44f', '1f31f', '1f970', '1f499', '1f64c', '1f389', '1f4ab', '1faf6'];
 
 let messages = [];
 let incoming = [];
@@ -123,10 +123,12 @@ async function poll() {
   if (!signingKey || polling) return;
   clearTimeout(pollTimer);
   polling = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 16000);
   try {
     if (document.hidden) return;
     const response = await fetch(await signedUrl(), {
-      credentials: 'omit', mode: 'cors', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(16000),
+      credentials: 'omit', mode: 'cors', referrerPolicy: 'no-referrer', signal: controller.signal,
     });
     if (!response.ok) throw new Error('network');
     if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('script');
@@ -144,6 +146,7 @@ async function poll() {
     else if (error.message === 'script') showWallStatus('無法讀取留言，請確認已部署含 doGet 的 Apps Script。');
     else showWallStatus('暫時無法讀取留言，稍後會自動重試。');
   } finally {
+    clearTimeout(timeout);
     polling = false;
     if (signingKey) pollTimer = setTimeout(poll, 12000);
   }
@@ -154,12 +157,20 @@ keyForm.addEventListener('submit', event => {
   unlock(keyInput.value.trim());
 });
 
+function reactionImage(code) {
+  const image = document.createElement('img');
+  image.className = 'emoji';
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+  image.src = './media/reactions/' + code + '.png';
+  return image;
+}
+
 function addEmoji() {
   if (document.hidden) return;
   const emojiStream = byId('emoji-stream');
-  const glyph = document.createElement('span');
-  glyph.className = 'emoji';
-  glyph.textContent = reactions[Math.floor(Math.random() * reactions.length)];
+  const glyph = reactionImage(reactions[Math.floor(Math.random() * reactions.length)]);
   glyph.style.setProperty('--lane', (28 + Math.random() * 44) + '%');
   glyph.style.setProperty('--duration', (4.2 + Math.random() * 1.9) + 's');
   glyph.addEventListener('animationend', () => glyph.remove(), { once: true });
@@ -173,20 +184,17 @@ function activateReactions() {
   emojiStream.replaceChildren();
   emojiStream.dataset.reduced = motionPreference.matches;
   if (motionPreference.matches) {
-    for (const glyph of ['💜', '✨', '👏', '🌟']) {
-      const item = document.createElement('span');
-      item.className = 'emoji';
-      item.textContent = glyph;
-      emojiStream.append(item);
-    }
+    emojiStream.append(...reactions.slice(0, 4).map(reactionImage));
   } else {
     addEmoji();
     emojiTimer = setInterval(addEmoji, 760);
   }
 }
 
-new ResizeObserver(fitChat).observe(viewport);
-motionPreference.addEventListener('change', activateReactions);
+if (typeof ResizeObserver === 'function') new ResizeObserver(fitChat).observe(viewport);
+else window.addEventListener('resize', fitChat);
+if (motionPreference.addEventListener) motionPreference.addEventListener('change', activateReactions);
+else motionPreference.addListener(activateReactions);
 activateReactions();
 setInterval(rotate, 2700);
 window.addEventListener('pagehide', () => clearTimeout(pollTimer));

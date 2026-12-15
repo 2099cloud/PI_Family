@@ -22,14 +22,27 @@
 ## Google Sheets
 
 - **觀眾投稿。** `sheets-config.js` 已填入目前的 Apps Script `/exec` 網址。觀眾沿用既有主舞台 QR Code，網站會驗證後送出選填姓名、留言、展區參觀順序與純數字 Family 編號。若日後更換部署網址，更新這個檔案即可。
-- **Apps Script 部署。** 沿用目前的 `/exec`。Apps Script 專案需要同時包含 `doPost` 與 `doGet`。可使用先前另附的 `PiFamily-GoogleSheets-Complete.gs`，或保留同一專案中的讀取與寫入檔，各只定義一次。改動後從「部署 → 管理部署作業 → 編輯」部署原網頁應用程式的新版本。
+- **Apps Script 部署。** 沿用目前的 `/exec`。Apps Script 專案需要同時包含 `doPost` 與 `doGet`。使用另外提供的 `PiFamily-GoogleSheets-VisitColumns.gs` 取代上一版整合腳本。若原專案分成讀取與寫入兩個檔案，整合後請確認 `doGet` 和 `doPost` 各只定義一次。改動後從「部署 → 管理部署作業 → 編輯」部署原網頁應用程式的新版本。新投稿的展間順序會從「參觀第 1 站」到「參觀第 7 站」由左至右填入同一列。未走訪的欄位留空。舊欄位與舊留言保留。
 - **留言牆。** 在投影裝置開啟 `live-wall.html`，輸入目前 Apps Script 裡 `PI_WALL_SIGNING_KEY` 的值，也就是該行引號之間的文字。網頁會在當前頁面記憶體使用金鑰產生短效簽章，重新整理後需要再輸入。GitHub Pages 本身不要求 ChatGPT 登入。
 - 讀取金鑰、Apps Script 原始檔和印有主舞台 QR Code 的 PDF 都請另外保管。它們不需要放進 GitHub 儲存庫。
 - 集點與留言草稿記錄在瀏覽器，切換到 GitHub Pages 網址時會形成一份新的紀錄。
 
-## 辨識圖、Family 區間和角色圖片
+## 編輯 Family 抽選與角色圖片
 
-- 七張正式辨識圖在 `targets/`，各站的對應檔案在 `targets.json`。
-- `families.json` 中的 `ranges` 以完成的展區數為鍵，每個值是包含兩端的 Family 編號區間。暫定 1～7 站依序是 1–5、1–5、4–8、6–10、8–12、12–16、15–20。
-- 同一組已確認的足跡使用保存在此瀏覽器的 Family 編號。新增足跡後會依新完成站數的區間分配。
-- 有正式 Family 圖片後，把圖放到 `media/`，再把 `families.json` 裡的 `images` 設為例如 `{"3": "./media/family-03.webp"}`。未指定圖片的編號會顯示待補圖。
+七張正式辨識圖在 `targets/`，各站的對應檔案在 `targets.json`。
+
+編輯 `families.json` 的 `byVisitCount`。左側的 `"3"` 代表參觀三個展間，右側列出該組可以抽到的數字編號。舉例來說，可將原本的第三組那行改為：
+
+```json
+"3": [4, 8, 23]
+```
+
+這樣參觀三站的使用者會等機率抽到 4、8 或 23 號。請保留 1～7 個展間各自對應的清單，並在每組放入至少一個正整數。同一隻可放進多組。重新整理時會沿用同一份足跡已抽到且仍在清單內的角色，已投稿或正在重試的角色也會保留原編號。
+
+圖片放在 `media/families/`，檔名直接使用編號，例如 `23.webp`。預設是 WebP，也可將 `imageExtension` 改成 `png`、`jpg` 或 `jpeg`，並讓所有圖片用對應副檔名。檔名和副檔名請用小寫。圖片未上傳時，結果頁會顯示抽到的編號與待補圖提示。
+
+## 留言牆字體與表情
+
+保留 `fonts/` 和 `media/reactions/` 內的檔案。留言牆從本站載入粉圓體、辰宇落雁體與悠哉字體，提供 WOFF2 與 TrueType。右側表情以本站的 PNG 顯示。
+
+表情圖像使用 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter, Inc. 與貢獻者製作，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。授權全文位於 `media/reactions/LICENSE-GRAPHICS`。

@@ -1,5 +1,5 @@
 import { sheetsEndpoint } from './sheets-config.js';
-import { stops, visitTrail, resolveFamily, sha256 } from './family-route.js';
+import { stops, visitTrail, resolveFamily, sha256 } from './family-route.js?v=4';
 
 const el = Object.fromEntries([...document.querySelectorAll('[id]')].map(node => [node.id, node]));
 const canvas = document.createElement('canvas');
@@ -167,17 +167,15 @@ async function openScanner(event) {
 }
 
 function renderResult(draft) {
-  if (result.image) {
-    const image = el['family-image'];
-    image.alt = 'Family ' + result.id + ' 的角色圖片';
-    image.src = result.image;
+  const image = el['family-image'];
+  const placeholder = el['portrait-empty'];
+  image.alt = 'PI Family ' + result.id + ' 的角色圖片';
+  el['portrait-label'].textContent = 'PI Family ' + result.id + ' 號｜角色圖片待補';
+  image.addEventListener('load', () => {
     image.hidden = false;
-    el['portrait-empty'].hidden = true;
-    image.addEventListener('error', () => {
-      image.hidden = true;
-      el['portrait-empty'].hidden = false;
-    }, { once: true });
-  }
+    placeholder.hidden = true;
+  }, { once: true });
+  image.src = result.image;
   for (const stop of trail) {
     const item = document.createElement('li');
     item.textContent = stops.get(stop);
@@ -206,15 +204,12 @@ async function initialize() {
       el['back-to-stamps'].hidden = false;
       return;
     }
-    const [catalog, config] = await Promise.all([json('./families.json'), json('./stage-config.json')]);
+    const [catalog, config] = await Promise.all([json('./families.json?v=4'), json('./stage-config.json')]);
     qrHash = config.qrHash;
     draftKey = 'pi-family:stage-draft:' + trail.join('-');
     const draft = readDraft();
-    result = resolveFamily(trail, catalog, draft.familyId);
-    if (!result) throw new Error('Missing Family range');
-    if (draft.sent && Number.isSafeInteger(draft.familyId)) {
-      result = { id: draft.familyId, image: catalog.images?.[draft.familyId] ?? null };
-    }
+    result = resolveFamily(trail, catalog, draft.familyId, draft.sent === true || typeof draft.id === 'string');
+    if (!result) throw new Error('Missing Family list');
     renderResult(draft);
   } catch {
     showStatus(el.loading, '暫時無法讀取足跡。請使用完成集點時的瀏覽器，確認允許儲存網站資料後重試。');

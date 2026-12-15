@@ -30,26 +30,22 @@ export function recordVisit(storage, stop) {
   storage.setItem(visitPrefix + stop, String(Math.max(Date.now(), lastTime + 1)));
 }
 
-function familyRange(trail, catalog) {
+export function resolveFamily(trail, catalog, savedId, keepSubmittedId = false) {
   if (!normalizeTrail(trail)) return null;
-  const range = catalog?.ranges?.[trail.length];
-  if (!Array.isArray(range) || range.length !== 2) return null;
-  const [min, max] = range;
-  return Number.isSafeInteger(min) && Number.isSafeInteger(max) && min > 0 && max >= min ? range : null;
-}
+  const ids = catalog?.byVisitCount?.[trail.length];
+  const validIds = Array.isArray(ids)
+    ? [...new Set(ids.filter(id => Number.isSafeInteger(id) && id > 0))]
+    : [];
+  const hasSubmittedId = keepSubmittedId && Number.isSafeInteger(savedId) && savedId > 0;
+  if (!hasSubmittedId && !validIds.length) return null;
 
-export function isFamilyAllowed(trail, catalog, id) {
-  const range = familyRange(trail, catalog);
-  return Boolean(range && Number.isSafeInteger(id) && id >= range[0] && id <= range[1]);
-}
-
-export function resolveFamily(trail, catalog, savedId) {
-  const range = familyRange(trail, catalog);
-  if (!range) return null;
-  const [min, max] = range;
-  const id = isFamilyAllowed(trail, catalog, savedId)
-    ? savedId : min + Math.floor(Math.random() * (max - min + 1));
-  return { id, image: catalog.images?.[id] ?? null };
+  const id = hasSubmittedId || validIds.includes(savedId)
+    ? savedId
+    : validIds[Math.floor(Math.random() * validIds.length)];
+  const extension = /^(webp|png|jpe?g)$/i.test(catalog?.imageExtension)
+    ? catalog.imageExtension.toLowerCase()
+    : 'webp';
+  return { id, image: './media/families/' + id + '.' + extension };
 }
 
 export async function sha256(value) {
