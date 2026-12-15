@@ -57,4 +57,4 @@
 
 表情圖像使用 [Twemoji](https://github.com/jdecked/twemoji)，由 Twitter, Inc. 與貢獻者製作，採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。授權全文位於 `media/reactions/LICENSE-GRAPHICS`。
 
-留言牆每 30 秒從底部滑入一次主舞台 QR Code 提示，顯示 10 秒後返回留言牆。QR Code 已嵌入 `live-wall.html`，能開啟留言牆的人也能看見並掃描。
+留言牆每 30 秒從底部滑入一次主舞台 QR Code 提示，滑入動畫為 2.1 秒，從開始滑入算起 10 秒後返回留言牆。主畫面標題右側也會顯示同一張 QR Code。QR Code 已嵌入 `live-wall.html`，能開啟留言牆的人也能看見並掃描。
