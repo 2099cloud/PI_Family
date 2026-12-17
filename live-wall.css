@@ -181,3 +181,69 @@ h1, h2, p, ol { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .stage-promo, .stage-promo[data-open] { transition: none; }
 }
+
+.arrival-promo {
+  overflow: hidden;
+  color: #291640;
+  background: radial-gradient(ellipse at center, #fff4da 0%, #efdcff 56%, #ae90ed 100%);
+}
+.arrival-promo[data-open] { transition-duration: .85s, 0s; }
+.arrival-inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 3vh, 30px);
+  width: min(840px, 100%);
+  text-align: center;
+}
+.arrival-promo h2 {
+  font-size: clamp(2rem, min(8vw, 11vh), 6.5rem);
+  text-shadow: 0 3px 0 #fff8ea;
+}
+.arrival-art {
+  display: grid;
+  place-items: center;
+  width: min(66vh, 62vw, 610px);
+  height: min(52vh, 55vw, 530px);
+}
+.arrival-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 .7rem .9rem #3c1a5a35);
+}
+.arrival-art p {
+  padding: .55em 1em;
+  border-radius: 1em;
+  background: #fff7edc7;
+  font: clamp(1.15rem, 4vw, 2.4rem)/1.3 "Wall Yozai", sans-serif;
+}
+.arrival-promo[data-open] .arrival-art img { animation: arrival-sway 1.65s ease-in-out infinite; }
+@keyframes arrival-sway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-8px); }
+}
+.arrival-promo:focus { outline: none; }
+.arrival-speed-lines { position: absolute; inset: 0; pointer-events: none; }
+.arrival-speed-lines span {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: clamp(2px, .37vw, 7px);
+  height: var(--length);
+  border-radius: 100%;
+  background: linear-gradient(transparent, #fffbe7 75%, #fffdf4);
+  opacity: .82;
+  transform: translateY(-100%);
+}
+.arrival-promo[data-open] .arrival-speed-lines span { animation: arrival-speed .95s linear var(--start) infinite; }
+@keyframes arrival-speed {
+  to { transform: translateY(100vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival-promo[data-open] { transition: none; }
+  .arrival-promo[data-open] .arrival-speed-lines span,
+  .arrival-promo[data-open] .arrival-art img { animation: none; }
+}

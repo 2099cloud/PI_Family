@@ -1,4 +1,5 @@
 import { sheetsEndpoint } from './sheets-config.js';
+import { familyImagePath } from './family-route.js?v=10';
 
 const byId = id => document.getElementById(id);
 const viewport = byId('chat-window');
@@ -116,6 +117,7 @@ async function signedUrl() {
   const url = new URL(sheetsEndpoint);
   url.searchParams.set('expires', expires);
   url.searchParams.set('signature', signature);
+  url.searchParams.set('arrivals', '1');
   return url;
 }
 
@@ -140,6 +142,7 @@ async function poll() {
     }
     if (!result.ok || !Array.isArray(result.messages)) throw new Error('script');
     accept(result.messages);
+    acceptArrivals(result.arrivals);
   } catch (error) {
     if (loaded) showWallStatus('暫時無法讀取留言，稍後會自動重試。', '暫停更新，稍後重試');
     else if (error.message === 'setup') showWallStatus('請先在 sheets-config.js 設定 Apps Script 網頁應用程式網址。');
@@ -201,40 +204,98 @@ window.addEventListener('pagehide', () => clearTimeout(pollTimer));
 window.addEventListener('pageshow', event => { if (event.persisted) poll(); });
 keyMessage('輸入留言牆讀取金鑰即可連線。');
 
-const promo = byId('stage-promo');
+const qrPromo = byId('stage-promo');
+const arrivalPromo = byId('arrival-promo');
 const wall = document.querySelector('.wall');
-const promoInterval = 30_000;
-const promoDuration = 10_000;
-let promoTimer;
+const pendingArrivals = [];
+const seenArrivals = new Set();
+let catalog;
+let arrivalsLoaded = false;
+let qrDue = false;
+let activeOverlay;
+let overlayTimer;
 let returnFocus;
 
-function hideStagePromo() {
-  clearTimeout(promoTimer);
-  if (!promo.hasAttribute('data-open')) return;
-  wall.removeAttribute('inert');
-  returnFocus?.focus({ preventScroll: true });
-  if (document.activeElement === promo) promo.blur();
-  returnFocus = undefined;
-  promo.removeAttribute('data-open');
-  promo.setAttribute('inert', '');
-  promo.setAttribute('aria-hidden', 'true');
+fetch('./families.json', { cache: 'no-cache' })
+  .then(response => response.ok ? response.json() : undefined)
+  .then(value => { catalog = value; })
+  .catch(() => { /* Use the default WebP extension while the catalog is unavailable. */ });
+
+function acceptArrivals(entries) {
+  if (!Array.isArray(entries)) return;
+  for (const entry of entries) {
+    if (!entry || typeof entry.requestId !== 'string' || !entry.requestId ||
+        !Number.isSafeInteger(entry.familyId) || entry.familyId < 1 || seenArrivals.has(entry.requestId)) continue;
+    seenArrivals.add(entry.requestId);
+    if (arrivalsLoaded) pendingArrivals.push(entry);
+  }
+  arrivalsLoaded = true;
+  showNextOverlay();
 }
 
-function showStagePromo() {
-  if (document.hidden) return;
+function renderArrival(familyId) {
+  const art = byId('arrival-art');
+  const label = document.createElement('p');
+  label.textContent = 'PI Family ' + familyId + ' 號';
+  const image = new Image();
+  image.alt = 'PI Family ' + familyId + ' 號的角色圖片';
+  image.hidden = true;
+  image.addEventListener('load', () => {
+    label.hidden = true;
+    image.hidden = false;
+  }, { once: true });
+  image.src = familyImagePath(catalog, familyId);
+  art.replaceChildren(label, image);
+}
+
+function hideOverlay() {
+  if (!activeOverlay?.hasAttribute('data-open')) return;
+  clearTimeout(overlayTimer);
+  wall.removeAttribute('inert');
+  returnFocus?.focus({ preventScroll: true });
+  if (document.activeElement === activeOverlay) activeOverlay.blur();
+  returnFocus = undefined;
+  activeOverlay.removeAttribute('data-open');
+  activeOverlay.setAttribute('inert', '');
+  activeOverlay.setAttribute('aria-hidden', 'true');
+  overlayTimer = setTimeout(() => {
+    activeOverlay = undefined;
+    showNextOverlay();
+  }, motionPreference.matches ? 0 : 650);
+}
+
+function showNextOverlay() {
+  if (activeOverlay || document.hidden) return;
+  let duration;
+  if (qrDue) {
+    qrDue = false;
+    activeOverlay = qrPromo;
+    duration = 10_000;
+  } else {
+    const arrival = pendingArrivals.shift();
+    if (!arrival) return;
+    renderArrival(arrival.familyId);
+    activeOverlay = arrivalPromo;
+    duration = 6_000;
+  }
   returnFocus = wall.contains(document.activeElement) ? document.activeElement : undefined;
-  promo.removeAttribute('inert');
-  promo.setAttribute('aria-hidden', 'false');
-  promo.setAttribute('data-open', '');
-  if (returnFocus) promo.focus({ preventScroll: true });
+  activeOverlay.removeAttribute('inert');
+  activeOverlay.setAttribute('aria-hidden', 'false');
+  activeOverlay.setAttribute('data-open', '');
+  if (returnFocus) activeOverlay.focus({ preventScroll: true });
   wall.setAttribute('inert', '');
-  promoTimer = setTimeout(hideStagePromo, promoDuration);
+  overlayTimer = setTimeout(hideOverlay, duration);
 }
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') hideStagePromo();
+  if (event.key === 'Escape') hideOverlay();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hideStagePromo();
+  if (document.hidden) hideOverlay();
+  else showNextOverlay();
 });
-setInterval(showStagePromo, promoInterval);
+setInterval(() => {
+  if (document.hidden) return;
+  qrDue = true;
+  showNextOverlay();
+}, 30_000);

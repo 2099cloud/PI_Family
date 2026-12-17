@@ -42,10 +42,14 @@ export function resolveFamily(trail, catalog, savedId, keepSubmittedId = false) 
   const id = hasSubmittedId || validIds.includes(savedId)
     ? savedId
     : validIds[Math.floor(Math.random() * validIds.length)];
+  return { id, image: familyImagePath(catalog, id) };
+}
+
+export function familyImagePath(catalog, id) {
   const extension = /^(webp|png|jpe?g)$/i.test(catalog?.imageExtension)
     ? catalog.imageExtension.toLowerCase()
     : 'webp';
-  return { id, image: './media/families/' + id + '.' + extension };
+  return './media/families/' + id + '.' + extension;
 }
 
 export async function sha256(value) {
