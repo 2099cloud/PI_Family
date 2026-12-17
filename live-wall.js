@@ -265,18 +265,27 @@ function hideOverlay() {
 }
 
 function showNextOverlay() {
-  if (activeOverlay || document.hidden) return;
+  if (document.hidden) return;
+  if (activeOverlay) {
+    if (activeOverlay === qrPromo && pendingArrivals.length) {
+      qrDue = true;
+      hideOverlay();
+    }
+    return;
+  }
+
   let duration;
-  if (qrDue) {
+  const arrival = pendingArrivals.shift();
+  if (arrival) {
+    renderArrival(arrival.familyId);
+    activeOverlay = arrivalPromo;
+    duration = 6_000;
+  } else if (qrDue) {
     qrDue = false;
     activeOverlay = qrPromo;
     duration = 10_000;
   } else {
-    const arrival = pendingArrivals.shift();
-    if (!arrival) return;
-    renderArrival(arrival.familyId);
-    activeOverlay = arrivalPromo;
-    duration = 6_000;
+    return;
   }
   returnFocus = wall.contains(document.activeElement) ? document.activeElement : undefined;
   activeOverlay.removeAttribute('inert');
